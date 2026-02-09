@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/data.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <div class="container navbar">
+            <a href="index.html" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+                MediTrack
+            </a>
+            <nav class="nav-links">
+                <span id="pNameDisplay" style="font-weight: 600; color: var(--primary);">Patient</span>
+                <a href="#" onclick="logout()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container" style="padding: 40px 20px;">
+
+        <div class="dashboard-header">
+            <div>
+                <h1 style="font-size: 1.8rem; margin-bottom: 5px;">Your Daily Health Tracker</h1>
+                <p id="currentDate" style="color: var(--text-light);"></p>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+
+            <!-- Left Column: Tasks -->
+            <div>
+                <!-- Medicine List -->
+                <div class="card mb-4">
+                    <h3 class="mb-4">Today's Medicines</h3>
+                    <div id="medicineList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Food Plan -->
+                <div class="card">
+                    <h3 class="mb-4">Nutrition Plan</h3>
+                    <div id="foodPlan"
+                        style="background: #FFFBEB; padding: 20px; border-radius: 8px; border-left: 4px solid #F59E0B;">
+                        Loading...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Progress -->
+            <div>
+                <div class="card stat-card"
+                    style="border-left: none; background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+                    <h3 style="color: rgba(255,255,255,0.8);">Today's Progress</h3>
+                    <div class="value" style="color: white;" id="dailyProgress">0%</div>
+                    <div class="progress-box" style="margin-top: 15px; background: rgba(0,0,0,0.2);">
+                        <div id="progressBar" class="progress" style="background: white; width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <h3>Patient Details</h3>
+                    <p><strong>ID:</strong> <span id="pid"></span></p>
+                    <p><strong>Disease:</strong> <span id="pdisease"></span></p>
+                    <p><strong>Doctor ID:</strong> <span id="docId"></span></p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="js/patient.js"></script>
+
+</body>
+
+</html>

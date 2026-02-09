@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Nutrition System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="container navbar">
+            <a href="index.html" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+                MediTrack
+            </a>
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="register.html">Doctor Signup</a>
+                <a href="#admin">Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container hero-content">
+            <h1>Expert Care, <br>Simplified Nutrition & Medicine</h1>
+            <p>Connect with your doctor, manage your diet plans, and track your daily medication adherence in one secure
+                platform.</p>
+
+            <div class="hero-actions">
+                <button onclick="document.getElementById('doc-login').scrollIntoView()" class="btn btn-primary">Doctor
+                    Login</button>
+                <button onclick="document.getElementById('pat-login').scrollIntoView()" class="btn btn-success">Patient
+                    Login</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="container" style="padding: 60px 20px;">
+        <div class="auth-wrapper" style="min-height: auto; gap: 40px; flex-wrap: wrap; align-items: flex-start;">
+
+            <!-- Doctor Login -->
+            <div id="doc-login" class="card form-card">
+                <h2 class="mb-4">Doctor Login</h2>
+                <div class="form-group">
+                    <label>Doctor ID</label>
+                    <input type="text" id="did" class="form-control" placeholder="Enter Doctor ID">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="dpw" class="form-control" placeholder="Enter Password">
+                </div>
+                <button onclick="handleDoctorLogin()" class="btn btn-primary" style="width: 100%">Login as
+                    Doctor</button>
+                <p class="mt-4 text-center">New Doctor? <a href="register.html">Register Here</a></p>
+            </div>
+
+            <!-- Patient Login -->
+            <div id="pat-login" class="card form-card">
+                <h2 class="mb-4">Patient Login</h2>
+                <div class="form-group">
+                    <label>Patient ID</label>
+                    <input type="text" id="pid" class="form-control" placeholder="Enter Patient ID">
+                </div>
+                <button onclick="handlePatientLogin()" class="btn btn-success" style="width: 100%">Login as
+                    Patient</button>
+            </div>
+
+        </div>
+    </section>
+
+    <script src="js/data.js"></script>
+    <script>
+        function handleDoctorLogin() {
+            const id = document.getElementById('did').value;
+            const pw = document.getElementById('dpw').value;
+            if (!id || !pw) return alert('Please fill user details');
+
+            const res = loginDoctor(id, pw);
+            if (res.success) window.location.href = 'doctorDashboard.html';
+            else alert(res.message);
+        }
+
+        function handlePatientLogin() {
+            const id = document.getElementById('pid').value;
+            if (!id) return alert('Please enter patient ID');
+
+            const res = loginPatient(id);
+            if (res.success) window.location.href = 'patientDashboard.html';
+            else alert(res.message);
+        }
+    </script>
+</body>
+
+</html>

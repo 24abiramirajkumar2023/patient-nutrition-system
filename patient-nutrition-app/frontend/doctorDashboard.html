@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/data.js"></script> <!-- Load data.js FIRST -->
+</head>
+
+<body>
+
+    <header>
+        <div class="container navbar">
+            <a href="index.html" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+                MediTrack
+            </a>
+            <nav class="nav-links">
+                <span style="font-weight: 600; color: var(--primary);">Dr. <span id="docName">Loading...</span></span>
+                <a href="#" onclick="logout()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container" style="padding: 40px 20px;">
+
+        <!-- Profile Summary -->
+        <div class="card mb-4">
+            <h3 style="margin-bottom: 10px;">Doctor Profile</h3>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; color: var(--text-light);">
+                <div><strong>Qualification:</strong> <span id="docQual">-</span></div>
+                <div><strong>Experience:</strong> <span id="docExp">-</span></div>
+                <div><strong>Hospital:</strong> <span id="docHosp">-</span></div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Patients</h3>
+                <div class="value" id="totalPatients">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Patients</h3>
+                <div class="value" id="activePatients">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Completed Today</h3>
+                <div class="value" id="completedToday">0</div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div style="margin-bottom: 20px; text-align: right;">
+            <a href="addPatient.html" class="btn btn-primary">+ Add New Patient</a>
+        </div>
+
+        <!-- Patient List -->
+        <div class="card">
+            <h3 class="mb-4">Patient Recovery Tracker</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Name</th>
+                            <th>Disease</th>
+                            <th>Recovery Rate</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Load doctor.js AFTER DOM elements are created -->
+    <script src="js/doctor.js"></script>
+
+</body>
+
+</html>

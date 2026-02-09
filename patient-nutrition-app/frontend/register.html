@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Registration - MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="container navbar">
+            <a href="index.html" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+                MediTrack
+            </a>
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container auth-wrapper">
+        <div class="card form-card">
+            <h2 class="mb-4 text-center">Doctor Registration</h2>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="name" class="form-control" placeholder="Dr. John Doe">
+            </div>
+
+            <div class="form-group">
+                <label>Doctor ID (Username)</label>
+                <input type="text" id="did" class="form-control" placeholder="Create a unique ID">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="pw" class="form-control" placeholder="Create a password">
+            </div>
+
+            <div class="form-group">
+                <label>Qualification</label>
+                <input type="text" id="qual" class="form-control" placeholder="e.g. MBBS, MD">
+            </div>
+
+            <div class="form-group">
+                <label>Years of Experience</label>
+                <input type="number" id="exp" class="form-control" placeholder="e.g. 10">
+            </div>
+
+            <div class="form-group">
+                <label>Hospital Name</label>
+                <input type="text" id="hosp" class="form-control" placeholder="City General Hospital">
+            </div>
+
+            <button onclick="handleRegister()" class="btn btn-primary" style="width: 100%">Register Doctor</button>
+            <p class="mt-4 text-center">Already have an account? <a href="index.html">Login</a></p>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        function handleRegister() {
+            const doc = {
+                name: document.getElementById('name').value,
+                id: document.getElementById('did').value,
+                password: document.getElementById('pw').value,
+                qualification: document.getElementById('qual').value,
+                experience: document.getElementById('exp').value,
+                hospital: document.getElementById('hosp').value
+            };
+
+            if (!doc.name || !doc.id || !doc.password) {
+                alert("Please fill in all required fields");
+                return;
+            }
+
+            const res = registerDoctor(doc);
+            if (res.success) {
+                alert("Registration Successful! Please Login.");
+                window.location.href = 'index.html';
+            } else {
+                alert(res.message);
+            }
+        }
+    </script>
+</body>
+
+</html>

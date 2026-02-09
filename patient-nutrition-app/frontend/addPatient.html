@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Patient - MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/data.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <div class="container navbar">
+            <a href="doctorDashboard.html" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <div class="container" style="padding: 40px 20px;">
+        <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <h2 class="mb-4">Add New Patient</h2>
+
+            <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label>Patient ID</label>
+                    <input type="text" id="pid" class="form-control" placeholder="Unique ID">
+                </div>
+                <div class="form-group">
+                    <label>Patient Name</label>
+                    <input type="text" id="pname" class="form-control" placeholder="Full Name">
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="page" class="form-control" placeholder="Age">
+                </div>
+                <div class="form-group">
+                    <label>Disease / Condition</label>
+                    <select id="pdisease" class="form-control" onchange="updateFoodPlan()">
+                        <option value="">Select Condition</option>
+                        <option value="Diabetes">Diabetes</option>
+                        <option value="Hypertension">Hypertension (High Blood Pressure)</option>
+                        <option value="Heart Disease">Heart Disease</option>
+                        <option value="Asthma">Asthma</option>
+                        <option value="Anemia">Anemia</option>
+                        <option value="Kidney Disease">Kidney Disease</option>
+                        <option value="Liver Disease">Liver Disease</option>
+                        <option value="Gastritis">Gastritis</option>
+                        <option value="Ulcer">Ulcer</option>
+                        <option value="Thyroid Disorder">Thyroid Disorder</option>
+                        <option value="Tuberculosis">Tuberculosis</option>
+                        <option value="Dengue">Dengue</option>
+                        <option value="Malaria">Malaria</option>
+                        <option value="Typhoid">Typhoid</option>
+                        <option value="COVID-19 Recovery">COVID-19 Recovery</option>
+                        <option value="Arthritis">Arthritis</option>
+                        <option value="Obesity">Obesity</option>
+                        <option value="Underweight">Underweight</option>
+                        <option value="PCOS">PCOS</option>
+                        <option value="Migraine">Migraine</option>
+                        <option value="Stroke Recovery">Stroke Recovery</option>
+                        <option value="Cancer Support Care">Cancer Support Care</option>
+                        <option value="Osteoporosis">Osteoporosis</option>
+                        <option value="Pneumonia">Pneumonia</option>
+                        <option value="IBS">IBS (Irritable Bowel Syndrome)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Auto-Assigned Food Plan (Read Only)</label>
+                <div id="foodPlanDisplay"
+                    style="background: #F1F5F9; padding: 20px; border-radius: 8px; border: 1px solid var(--border); color: var(--text-light);">
+                    <p><i>Select a disease to view the recommended food plan.</i></p>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 30px 0;">
+
+            <h3 class="mb-4">Medicine Schedule</h3>
+            <p style="margin-bottom: 20px; color: var(--text-light); font-size: 0.9rem;">Add up to 4 medicines. Select
+                fields from dropdowns.</p>
+
+            <div id="medicine-container">
+                <!-- Medicine Rows Generated Here -->
+            </div>
+
+            <button onclick="addMedicineRow()" class="btn btn-secondary" style="margin-bottom: 20px; width: 100%;">+ Add
+                Another Medicine</button>
+
+            <button onclick="savePatient()" class="btn btn-primary" style="width: 100%;">Save Patient Record</button>
+
+        </div>
+    </div>
+
+    <script>
+        // Check Auth
+        const session = checkAuth('doctor');
+
+        const DISEASE_PLANS = {
+            "Diabetes": { breakfast: ["Oats", "Boiled Egg", "Green Tea"], lunch: ["Brown Rice", "Vegetable Curry", "Salad"], snacks: ["Nuts", "Buttermilk"], dinner: ["Chapati", "Vegetable Soup"] },
+            "Hypertension": { breakfast: ["Oatmeal", "Banana"], lunch: ["Quinoa", "Grilled Fish/Tofu", "Steamed Veggies"], snacks: ["Unsalted Nuts", "Yogurt"], dinner: ["Salad", "Grilled Chicken"] },
+            "Heart Disease": { breakfast: ["Whole Grain Bread", "Egg Whites"], lunch: ["Brown Rice", "Fish Curry", "Beans"], snacks: ["Almonds", "Apple"], dinner: ["Vegetable Stew", "Baked Fish"] },
+            "Asthma": { breakfast: ["Warm Water with Honey", "Idli"], lunch: ["Rice", "Dal", "Spinach"], snacks: ["Ginger Tea", "Biscuits"], dinner: ["Soup", "Steamed Veggies"] },
+            "Anemia": { breakfast: ["Pomegranate", "Dates", "Oats"], lunch: ["Spinach Dal", "Rice", "Beetroot Salad"], snacks: ["Raisins", "Jaggery"], dinner: ["Chapati", "Green Leafy Veg"] },
+            "Kidney Disease": { breakfast: ["Rice Porridge", "Apple"], lunch: ["White Rice", "Low Potassium Veg", "Paneer"], snacks: ["Popcorn", "Berries"], dinner: ["Rice", "Boiled Veggies"] },
+            "Liver Disease": { breakfast: ["Papaya", "Oats"], lunch: ["Khichdi", "Curd", "Boiled Veg"], snacks: ["Carrot Sticks", "Green Tea"], dinner: ["Soup", "Toast"] },
+            "Gastritis": { breakfast: ["Idli", "Coconut Water"], lunch: ["Curd Rice", "Boiled Potato"], snacks: ["Banana", "Herbal Tea"], dinner: ["Rice Kanji", "Steamed Veg"] },
+            "Ulcer": { breakfast: ["Poha", "Banana"], lunch: ["Curd Rice", "Pumpkin Curry"], snacks: ["Coconut Water"], dinner: ["Idli", "Mild Soup"] },
+            "Thyroid Disorder": { breakfast: ["Eggs", "Nuts"], lunch: ["Quinoa", "Grilled Chicken", "Salad"], snacks: ["Brazil Nuts", "Seeds"], dinner: ["Fish", "Steamed Broccoli"] },
+            "Tuberculosis": { breakfast: ["Eggs", "Milk", "Bread"], lunch: ["Rice", "Dal", "Chicken Curry"], snacks: ["Peanut Butter Toast"], dinner: ["Chapati", "Paneer"] },
+            "Dengue": { breakfast: ["Papaya", "Kiwi"], lunch: ["Khichdi", "Spinach"], snacks: ["Pomegranate Juice"], dinner: ["Soup", "Boiled Veg"] },
+            "Malaria": { breakfast: ["Toast", "Jam", "Juice"], lunch: ["Rice", "Dal", "Vegetable"], snacks: ["Fruit Salad"], dinner: ["Soup", "Bread"] },
+            "Typhoid": { breakfast: ["Porridge", "Honey"], lunch: ["Mashed Potato", "Rice", "Curd"], snacks: ["Fruit Juice"], dinner: ["Soup", "Boiled Egg"] },
+            "COVID-19 Recovery": { breakfast: ["High Protein Shake", "Oats"], lunch: ["Rice", "Chicken/Paneer", "Dal"], snacks: ["Nuts", "Fruits"], dinner: ["Chapati", "Veg Curry"] },
+            "Arthritis": { breakfast: ["Berries", "Oats"], lunch: ["Quinoa", "Fish", "Salad"], snacks: ["Walnuts", "Green Tea"], dinner: ["Stir Fry Veg", "Tofu"] },
+            "Obesity": { breakfast: ["Green Smoothie", "Boiled Egg"], lunch: ["Salad", "Grilled Chicken"], snacks: ["Cucumber", "Hummus"], dinner: ["Soup", "Grilled Veggies"] },
+            "Underweight": { breakfast: ["Paratha", "Curd"], lunch: ["Rice", "Ghee", "Dal", "Chicken"], snacks: ["Banana Shake", "Nuts"], dinner: ["Chapati", "Paneer Curry"] },
+            "PCOS": { breakfast: ["Eggs", "Avocado"], lunch: ["Brown Rice", "Chickpeas", "Salad"], snacks: ["Seeds", "Green Tea"], dinner: ["Grilled Fish", "Veggies"] },
+            "Migraine": { breakfast: ["Oatmeal", "Banana"], lunch: ["Rice", "Steamed Veg", "Fish"], snacks: ["Almonds", "Water"], dinner: ["Soup", "Toast"] },
+            "Stroke Recovery": { breakfast: ["Oats", "Fruits"], lunch: ["Quinoa", "Pulse", "Greens"], snacks: ["Smoothie"], dinner: ["Soup", "Boiled Veg"] },
+            "Cancer Support Care": { breakfast: ["Smoothie", "Toast"], lunch: ["Khichdi", "Yogurt"], snacks: ["Fruit"], dinner: ["Soup", "Mashed Potato"] },
+            "Osteoporosis": { breakfast: ["Milk", "Calcium Fortified Cereal"], lunch: ["Sardines", "Leafy Greens", "Rice"], snacks: ["Yogurt", "Cheese"], dinner: ["Broccoli", "Grilled Chicken"] },
+            "Pneumonia": { breakfast: ["Warm Porridge", "Honey"], lunch: ["Mashed Rice", "Dal"], snacks: ["Soup"], dinner: ["Steamed Veg", "Soup"] },
+            "IBS": { breakfast: ["Oatmeal", "Banana"], lunch: ["Rice", "Carrots", "Lean Chicken"], snacks: ["Rice Cakes"], dinner: ["Soup", "Potato"] }
+        };
+
+        let currentFoodPlan = null;
+
+        function updateFoodPlan() {
+            const disease = document.getElementById('pdisease').value;
+            const display = document.getElementById('foodPlanDisplay');
+
+            if (disease && DISEASE_PLANS[disease]) {
+                const plan = DISEASE_PLANS[disease];
+                currentFoodPlan = plan;
+
+                let html = `<h4 style="color:var(--primary); margin-bottom:10px;">Plan for ${disease}</h4>`;
+                html += `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">`;
+                html += `<div><strong>Morning:</strong><br>${plan.breakfast.join(', ')}</div>`;
+                html += `<div><strong>Afternoon:</strong><br>${plan.lunch.join(', ')}</div>`;
+                html += `<div><strong>Evening:</strong><br>${plan.snacks.join(', ')}</div>`;
+                html += `<div><strong>Night:</strong><br>${plan.dinner.join(', ')}</div>`;
+                html += `</div>`;
+
+                display.innerHTML = html;
+            } else {
+                currentFoodPlan = null;
+                display.innerHTML = `<p><i>Select a disease to view the recommended food plan.</i></p>`;
+            }
+        }
+
+        // Dynamic Medicine Rows
+        const medicinesContainer = document.getElementById('medicine-container');
+        let medicineCount = 0;
+
+        function addMedicineRow() {
+            if (medicineCount >= 4) return alert("Max 4 medicines allowed.");
+
+            const div = document.createElement('div');
+            div.className = 'medicine-row card';
+            div.style.padding = '15px';
+            div.style.marginBottom = '15px';
+            div.style.background = '#F8FAFC';
+            div.style.boxShadow = 'none';
+            div.style.border = '1px solid var(--border)';
+
+            div.innerHTML = `
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <strong>Medicine ${medicineCount + 1}</strong>
+                    <button onclick="this.parentElement.parentElement.remove(); medicineCount--;" style="background:none; border:none; color:red; cursor:pointer;">Remove</button>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+                    <select class="form-control med-name">
+                        <option value="">Select Name</option>
+                        <option>Paracetamol</option>
+                        <option>Amoxicillin</option>
+                        <option>Ibuprofen</option>
+                        <option>Cetirizine</option>
+                        <option>Metformin</option>
+                        <option>Aspirin</option>
+                        <option>Vitamin C</option>
+                        <option>Multivitamin</option>
+                    </select>
+                    <select class="form-control med-dose">
+                        <option value="">Dosage</option>
+                        <option>1 Tablet</option>
+                        <option>2 Tablets</option>
+                        <option>1/2 Tablet</option>
+                        <option>5ml Syrup</option>
+                        <option>10ml Syrup</option>
+                    </select>
+                    <select class="form-control med-time">
+                        <option value="">Time</option>
+                        <option>Morning</option>
+                        <option>Afternoon</option>
+                        <option>Night</option>
+                        <option>Morning & Night</option>
+                        <option>Three times a day</option>
+                    </select>
+                    <select class="form-control med-timing">
+                        <option value="">Instruction</option>
+                        <option>Before Food</option>
+                        <option>After Food</option>
+                    </select>
+                    <select class="form-control med-duration">
+                        <option value="">Duration</option>
+                        <option>3 Days</option>
+                        <option>5 Days</option>
+                        <option>7 Days</option>
+                        <option>10 Days</option>
+                        <option>15 Days</option>
+                        <option>30 Days</option>
+                    </select>
+                </div>
+            `;
+            medicinesContainer.appendChild(div);
+            medicineCount++;
+        }
+
+        // Add initial row
+        addMedicineRow();
+
+        function savePatient() {
+            const patientId = document.getElementById('pid').value;
+            if (!patientId) return alert("Patient ID is required");
+
+            const disease = document.getElementById('pdisease').value;
+            if (!disease) return alert("Please select a disease condition");
+
+            if (!currentFoodPlan) return alert("System error: Food plan not loaded for selected disease.");
+
+            const meds = [];
+            document.querySelectorAll('.medicine-row').forEach(row => {
+                const name = row.querySelector('.med-name').value;
+                if (name) {
+                    meds.push({
+                        name: name,
+                        dosage: row.querySelector('.med-dose').value,
+                        time: row.querySelector('.med-time').value,
+                        timing: row.querySelector('.med-timing').value,
+                        duration: row.querySelector('.med-duration').value
+                    });
+                }
+            });
+
+            const patient = {
+                id: patientId,
+                doctorId: session.id, // Link to current doctor
+                name: document.getElementById('pname').value,
+                age: document.getElementById('page').value,
+                disease: disease,
+                foodPlan: currentFoodPlan,
+                medicines: meds,
+                tracker: {}
+            };
+
+            const res = addPatient(patient);
+            if (res.success) {
+                alert("Patient Added Successfully");
+                window.location.href = 'doctorDashboard.html';
+            } else {
+                alert(res.message);
+            }
+        }
+    </script>
+
+</body>
+
+</html>
